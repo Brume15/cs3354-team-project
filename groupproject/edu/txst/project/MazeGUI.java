@@ -50,7 +50,7 @@ public class MazeGUI extends JFrame {
                 if (engine.playerWins()) {
                     // Fixed: Correct score calculation formula
                     JOptionPane.showMessageDialog(MazeGUI.this,
-                            "Congratulations! You found the exit.\nYour score is " + (infoPanel.getInfoSteps() * -1) + (infoPanel.getInfoCoins() * 5),
+                            "Congratulations! You found the exit.\nYour score is " + (engine.getSteps() * -1 + engine.getCoins() * 5),
                             "Level Complete", JOptionPane.INFORMATION_MESSAGE);
                     engine = null;
                     resetItem.setEnabled(false);

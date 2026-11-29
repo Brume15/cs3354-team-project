@@ -31,7 +31,7 @@ public class GameEngine {
      * @return true if player wins, false otherwise
      */
     public boolean playerWins() {
-        findPLayer();
+        findPlayer();
         findExit();
         return (playerRow == exitRow) && (playerCol == exitCol);
     }
