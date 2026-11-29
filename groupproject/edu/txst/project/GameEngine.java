@@ -13,6 +13,10 @@ public class GameEngine {
     private static final int FLOOR = 0;
     private static final int WALL = 1;
     private static final int COIN = 2;
+    /** Cell code for a reusable trap that blocks movement. */
+    private static final int TRAP = 4;
+    /** Number of steps charged for each attempt to enter a trap. */
+    private static final int TRAP_PENALTY = 3;
     private static final int EXIT = 5;
     private static final int PLAYER = 6;
 
@@ -31,16 +35,10 @@ public class GameEngine {
      * @return true if player wins, false otherwise
      */
     public boolean playerWins() {
-        findPlayer();
-        findExit();
-        return (playerRow == exitRow) && (playerCol == exitCol);
+        return playerRow == exitRow && playerCol == exitCol;
     }
 
-    /**
-     * determines the row and column of the player 
-     */
     private void findPlayer() {
-        // Fixed: Loop up to 6 rows (board has 6 rows)
         for (int r = 0; r < 6; r++) {
             for (int c = 0; c < 10; c++) {
                 if (board.getCell(r, c) == PLAYER) {
@@ -52,11 +50,7 @@ public class GameEngine {
         }
     }
 
-    /**
-     * determines the row and column of the exit
-     */
     private void findExit() {
-        // Fixed: Loop up to 6 rows
         for (int r = 0; r < 6; r++) {
             for (int c = 0; c < 10; c++) {
                 if (board.getCell(r, c) == EXIT) {
@@ -69,9 +63,26 @@ public class GameEngine {
     }
 
     /**
-     * Attempts to move the player.
-     * @param dRow change in row (-1, 0, 1)
-     * @param dCol change in column (-1, 0, 1)
+     * Returns the step total, including trap penalties.
+     * @return the number of steps recorded on the current board
+     */
+    public int getSteps() {
+        return board.stepCounter.getSteps();
+    }
+
+    /**
+     * Gets the current coin count.
+     * @return number of coins collected
+     */
+    public int getCoins() {
+        return board.coins;
+    }
+
+    /**
+     * Attempts to move the player. A trap adds exactly three steps without
+     * moving the player or removing the trap.
+     * @param dRow Change in row (-1, 0, 1)
+     * @param dCol Change in column (-1, 0, 1)
      */
     public void movePlayer(int dRow, int dCol) {
         int targetRow = playerRow + dRow;
@@ -82,10 +93,16 @@ public class GameEngine {
             return; // Blocked by wall or out of bounds
         }
 
-        // Fixed: Increment step counter on every valid move
-        board.stepCounter.increaseSteps();
+        // Trap logic: adds 3 steps and blocks movement
+        if (targetCell == TRAP) {
+            for (int i = 0; i < TRAP_PENALTY; i++) {
+                board.stepCounter.increaseSteps();
+            }
+            return; // Stop before changing either cell or counting a normal move.
+        }
 
-        // Fixed: Increment coin counter if moving onto a coin
+        // Normal move: increment steps and collect coin if present
+        board.stepCounter.increaseSteps();
         if (targetCell == COIN) {
             board.coins++;
         }
@@ -94,21 +111,5 @@ public class GameEngine {
         playerRow = targetRow;
         playerCol = targetCol;
         board.setCell(playerRow, playerCol, PLAYER);
-    }
-    
-    /**
-     * Gets the current step count.
-     * @return number of steps
-     */
-    public int getSteps() {
-        return board.stepCounter.getSteps();
-    }
-    
-    /**
-     * Gets the current coin count.
-     * @return number of coins collected
-     */
-    public int getCoins() {
-        return board.coins;
     }
 }

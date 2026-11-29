@@ -42,15 +42,17 @@ public class MazeGUI extends JFrame {
                     case KeyEvent.VK_RIGHT -> engine.movePlayer(0, 1);
                 }
                 
-                // Fixed: Update UI labels with actual engine values
                 infoPanel.setInfoSteps(engine.getSteps());
                 infoPanel.setInfoCoins(engine.getCoins());
                 gamePanel.repaint();
 
                 if (engine.playerWins()) {
-                    // Fixed: Correct score calculation formula
+                    int steps = engine.getSteps();
+                    int coins = engine.getCoins();
+                    int score = (steps * -1) + (coins * 5);
+                    
                     JOptionPane.showMessageDialog(MazeGUI.this,
-                            "Congratulations! You found the exit.\nYour score is " + (engine.getSteps() * -1 + engine.getCoins() * 5),
+                            "Congratulations! You found the exit.\nYour score: " + score,
                             "Level Complete", JOptionPane.INFORMATION_MESSAGE);
                     engine = null;
                     resetItem.setEnabled(false);
@@ -59,9 +61,6 @@ public class MazeGUI extends JFrame {
         });
     }
 
-    /**
-     * Builds and installs the window's game menu bar
-     */
     private void initMenu() {
         JMenuBar menuBar = new JMenuBar();
         JMenu gameMenu = new JMenu("Game");
@@ -76,9 +75,6 @@ public class MazeGUI extends JFrame {
         setJMenuBar(menuBar);
     }
 
-    /**
-     * Promps user to choose the board/level
-     */
     private void openFile() {
         JFileChooser fileChooser = new JFileChooser(System.getProperty("user.dir"));
         int result = fileChooser.showOpenDialog(this);
@@ -96,9 +92,6 @@ public class MazeGUI extends JFrame {
         }
     }
 
-    /**
-     * Restarts the current level from the original state
-     */
     private void resetGame() {
         if (originalBoard != null) {
             currentBoard = originalBoard.clone();
@@ -110,17 +103,10 @@ public class MazeGUI extends JFrame {
         }
     }
 
-    /**
-     * Panel displaying the player's step count and coins
-     * Shows two values labeled Steps and Coins that start at 0.
-     */
     private class InfoPanel extends JPanel {
         private JLabel infoSteps;
         private JLabel infoCoins;
 
-        /**
-         * Creates the panel with Steps and Coins
-         */
         public InfoPanel() {
             this.setLayout(new FlowLayout());
             this.add(new JLabel("Steps: "));
@@ -131,65 +117,32 @@ public class MazeGUI extends JFrame {
             this.add(infoCoins);
         }
 
-        /**
-         * Updates the step count
-         * 
-         * @param remainingSteps the number of steps to display
-         */
         public void setInfoSteps(int remainingSteps) {
             this.infoSteps.setText(Integer.toString(remainingSteps));
         }
 
-        /**
-         * returns the step count currrently being displayed
-         * 
-         * @return the displayed step count
-         */
         public int getInfoSteps() {
             return Integer.parseInt(this.infoSteps.getText());
         }
 
-        /**
-         * updates the coin count
-         * 
-         * @param infoCoins the number of coins to display
-         */
         public void setInfoCoins(int infoCoins) {
             this.infoCoins.setText(Integer.toString(infoCoins));
         }
 
-        /**
-         * returns te step count currently being displayed
-         * 
-         * @return the displayed coin count
-         */
         public int getInfoCoins() {
             return Integer.parseInt(this.infoCoins.getText());
         }
     }
 
-    /**
-     * Panel rendering the current level's board as a grid of different colored tile
-     * GamePanel
-     */
     private class GamePanel extends JPanel {
         private Board board;
         private final int TILE_SIZE = 64; 
 
-        /**
-         * sets the board to display
-         * @param board the board being displayed
-         */
         public void setBoard(Board board) {
             this.board = board;
         }
 
-        /**
-         * Paints the tiles of the board in a 6 x 9 grid
-         * Does nothing if there is no board selected
-         * 
-         * @param g graphics context used for drawing
-         */
+        @Override
         protected void paintComponent(Graphics g) {
             super.paintComponent(g);
             if (board == null) return;
@@ -201,20 +154,12 @@ public class MazeGUI extends JFrame {
             }
         }
 
-        /**
-         * Colors different tiles by type:
-         * 0 = floor (light gray), 1 = wall (dark gray), 2 = coin (yellow), 3 = exit (magenta), 4 = player (blue), 
-         * Anything with a different value is drawn black
-         * @param g     graphics context used for drawing
-         * @param type  tile type code from the board
-         * @param x     x pixel coordinate of the tile's top left corner
-         * @param y     y pixel coordinate of the tile's top left corner
-         */
         private void drawTile(Graphics g, int type, int x, int y) {
             switch (type) {
                 case 0 -> g.setColor(Color.LIGHT_GRAY); // Floor
                 case 1 -> g.setColor(Color.DARK_GRAY);  // Wall
                 case 2 -> g.setColor(Color.YELLOW);     // Coin
+                case 4 -> g.setColor(Color.RED);        // Trap Tile
                 case 5 -> g.setColor(Color.MAGENTA);    // Exit
                 case 6 -> g.setColor(Color.BLUE);       // Player
                 default -> g.setColor(Color.BLACK);
