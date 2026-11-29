@@ -1,5 +1,4 @@
 package edu.txst.project;
-
 /**
  * Represents the 2D grid-based game board and tracks game state like coins.
  */

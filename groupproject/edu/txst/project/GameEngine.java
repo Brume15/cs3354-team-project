@@ -31,9 +31,14 @@ public class GameEngine {
      * @return true if player wins, false otherwise
      */
     public boolean playerWins() {
-        return playerRow == exitRow && playerCol == exitCol;
+        findPLayer();
+        findExit();
+        return (playerRow == exitRow) && (playerCol == exitCol);
     }
 
+    /**
+     * determines the row and column of the player 
+     */
     private void findPlayer() {
         // Fixed: Loop up to 6 rows (board has 6 rows)
         for (int r = 0; r < 6; r++) {
@@ -47,6 +52,9 @@ public class GameEngine {
         }
     }
 
+    /**
+     * determines the row and column of the exit
+     */
     private void findExit() {
         // Fixed: Loop up to 6 rows
         for (int r = 0; r < 6; r++) {
