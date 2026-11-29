@@ -44,8 +44,7 @@ The instructor starter's ordinary step counter, coin collection, win detection,
 and score calculation remain unfinished. This branch implements the trap feature
 and the step-label refresh it needs. Normal movement still adds zero in this
 starter until Benjamin's fix is merged. Do not mistake that for trap behavior.
-Benjamin: add the successful-move +1 AFTER the trap branch's early return.
-Eladio: score = -steps + 5 * coins; use the total that includes trap penalties.
+Benjamin: add the successful-move +1 AFTER the trap branch's early return.\
 After those fixes, repeat the same route to the exit with zero and two trap
 attempts; the second score must be exactly 6 lower, with the same coins.
 A test of the actual final-score dialog must wait for those fixes.
