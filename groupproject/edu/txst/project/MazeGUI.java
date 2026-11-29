@@ -17,6 +17,7 @@ public class MazeGUI extends JFrame {
     private GamePanel gamePanel;
     private InfoPanel infoPanel;
     private JMenuItem resetItem;
+    private int stepCounter;
 
     /** Constructs the main GUI frame and initializes components. */
     public MazeGUI() {
@@ -30,6 +31,7 @@ public class MazeGUI extends JFrame {
         add(infoPanel, BorderLayout.NORTH);
         add(gamePanel, BorderLayout.CENTER);
 
+        // Handle Keyboard Input
         addKeyListener(new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent e) {
@@ -43,9 +45,9 @@ public class MazeGUI extends JFrame {
                 }
                 
                 infoPanel.setInfoSteps(engine.getSteps());
-                infoPanel.setInfoCoins(engine.getCoins());
                 gamePanel.repaint();
 
+                // Check for victory
                 if (engine.playerWins()) {
                     int steps = engine.getSteps();
                     int coins = engine.getCoins();
@@ -84,10 +86,9 @@ public class MazeGUI extends JFrame {
             originalBoard = loader.load(selectedFile.getAbsolutePath());
             currentBoard = originalBoard.clone();
             engine = new GameEngine(currentBoard);
+            infoPanel.setInfoSteps(engine.getSteps());
             resetItem.setEnabled(true);
             gamePanel.setBoard(currentBoard);
-            infoPanel.setInfoSteps(0);
-            infoPanel.setInfoCoins(0);
             gamePanel.repaint();
         }
     }
@@ -96,17 +97,22 @@ public class MazeGUI extends JFrame {
         if (originalBoard != null) {
             currentBoard = originalBoard.clone();
             engine = new GameEngine(currentBoard);
+            infoPanel.setInfoSteps(engine.getSteps());
             gamePanel.setBoard(currentBoard);
-            infoPanel.setInfoSteps(0);
-            infoPanel.setInfoCoins(0);
             gamePanel.repaint();
         }
     }
 
+    /**
+     * Inner class for the information panel displaying steps and coins.
+     */
     private class InfoPanel extends JPanel {
         private JLabel infoSteps;
         private JLabel infoCoins;
 
+        /**
+         * Constructs the InfoPanel and initializes the step and coin labels.
+         */
         public InfoPanel() {
             this.setLayout(new FlowLayout());
             this.add(new JLabel("Steps: "));
@@ -117,31 +123,58 @@ public class MazeGUI extends JFrame {
             this.add(infoCoins);
         }
 
+        /**
+         * Updates the displayed step count.
+         * @param remainingSteps the new step count to display
+         */
         public void setInfoSteps(int remainingSteps) {
             this.infoSteps.setText(Integer.toString(remainingSteps));
         }
 
+        /**
+         * Retrieves the currently displayed step count.
+         * @return the step count as an integer
+         */
         public int getInfoSteps() {
             return Integer.parseInt(this.infoSteps.getText());
         }
 
+        /**
+         * Updates the displayed coin count.
+         * @param infoCoins the new coin count to display
+         */
         public void setInfoCoins(int infoCoins) {
             this.infoCoins.setText(Integer.toString(infoCoins));
         }
 
+        /**
+         * Retrieves the currently displayed coin count.
+         * @return the coin count as an integer
+         */
         public int getInfoCoins() {
             return Integer.parseInt(this.infoCoins.getText());
         }
     }
 
+    /**
+     * Inner class for custom rendering of the game board tiles.
+     */
     private class GamePanel extends JPanel {
         private Board board;
         private final int TILE_SIZE = 64; 
 
+        /**
+         * Sets the board to be rendered by this panel.
+         * @param board the game board
+         */
         public void setBoard(Board board) {
             this.board = board;
         }
 
+        /**
+         * Paints the board tiles onto the panel.
+         * @param g the graphics context
+         */
         @Override
         protected void paintComponent(Graphics g) {
             super.paintComponent(g);
@@ -154,12 +187,19 @@ public class MazeGUI extends JFrame {
             }
         }
 
+        /**
+         * Draws a single tile at the specified coordinates based on its type.
+         * @param g the graphics context
+         * @param type the integer code representing the tile type
+         * @param x the x-coordinate of the tile
+         * @param y the y-coordinate of the tile
+         */
         private void drawTile(Graphics g, int type, int x, int y) {
             switch (type) {
                 case 0 -> g.setColor(Color.LIGHT_GRAY); // Floor
                 case 1 -> g.setColor(Color.DARK_GRAY);  // Wall
                 case 2 -> g.setColor(Color.YELLOW);     // Coin
-                case 4 -> g.setColor(Color.RED);        // Trap Tile
+                case 4 -> g.setColor(Color.RED);        // Trap: blocks movement and costs 3 steps
                 case 5 -> g.setColor(Color.MAGENTA);    // Exit
                 case 6 -> g.setColor(Color.BLUE);       // Player
                 default -> g.setColor(Color.BLACK);
