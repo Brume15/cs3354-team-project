@@ -21,7 +21,7 @@ public class MazeGUI extends JFrame {
     /** Constructs the main GUI frame and initializes components. */
     public MazeGUI() {
         setTitle("16-Bit Maze");
-        setSize(640, 480); 
+        setSize(672, 520); // Increased slightly to prevent clipping of the 6x10 grid
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         initMenu();
@@ -29,6 +29,8 @@ public class MazeGUI extends JFrame {
         gamePanel = new GamePanel();
         add(infoPanel, BorderLayout.NORTH);
         add(gamePanel, BorderLayout.CENTER);
+        setFocusable(true);
+        requestFocusInWindow();
 
         addKeyListener(new KeyAdapter() {
             @Override
@@ -42,13 +44,13 @@ public class MazeGUI extends JFrame {
                     case KeyEvent.VK_RIGHT -> engine.movePlayer(0, 1);
                 }
                 
-                // Fixed: Update UI labels with actual engine values
+                // FIXED: Update UI labels with actual engine values using setText()
                 infoPanel.setInfoSteps(engine.getSteps());
                 infoPanel.setInfoCoins(engine.getCoins());
                 gamePanel.repaint();
 
                 if (engine.playerWins()) {
-                    // Fixed: Correct score calculation formula
+                    // FIXED: Correct score calculation formula
                     int steps = engine.getSteps();
                     int coins = engine.getCoins();
                     int score = (steps * -1) + (coins * 5);
@@ -86,11 +88,13 @@ public class MazeGUI extends JFrame {
             originalBoard = loader.load(selectedFile.getAbsolutePath());
             currentBoard = originalBoard.clone();
             engine = new GameEngine(currentBoard);
+            
+            infoPanel.setInfoSteps(engine.getSteps());
+            infoPanel.setInfoCoins(engine.getCoins());
             resetItem.setEnabled(true);
             gamePanel.setBoard(currentBoard);
-            infoPanel.setInfoSteps(0);
-            infoPanel.setInfoCoins(0);
             gamePanel.repaint();
+            requestFocusInWindow(); // Ensure keyboard input works after opening
         }
     }
 
@@ -98,13 +102,17 @@ public class MazeGUI extends JFrame {
         if (originalBoard != null) {
             currentBoard = originalBoard.clone();
             engine = new GameEngine(currentBoard);
+            infoPanel.setInfoSteps(engine.getSteps());
+            infoPanel.setInfoCoins(engine.getCoins());
             gamePanel.setBoard(currentBoard);
-            infoPanel.setInfoSteps(0);
-            infoPanel.setInfoCoins(0);
             gamePanel.repaint();
+            requestFocusInWindow(); // Ensure keyboard input works after reset
         }
     }
 
+    /**
+     * Inner class for the information panel displaying steps and coins.
+     */
     private class InfoPanel extends JPanel {
         private JLabel infoSteps;
         private JLabel infoCoins;
@@ -119,16 +127,16 @@ public class MazeGUI extends JFrame {
             this.add(infoCoins);
         }
 
-        public void setInfoSteps(int remainingSteps) {
-            this.infoSteps.setText(Integer.toString(remainingSteps));
+        public void setInfoSteps(int steps) {
+            this.infoSteps.setText(Integer.toString(steps));
         }
 
         public int getInfoSteps() {
             return Integer.parseInt(this.infoSteps.getText());
         }
 
-        public void setInfoCoins(int infoCoins) {
-            this.infoCoins.setText(Integer.toString(infoCoins));
+        public void setInfoCoins(int coins) {
+            this.infoCoins.setText(Integer.toString(coins));
         }
 
         public int getInfoCoins() {
@@ -136,6 +144,9 @@ public class MazeGUI extends JFrame {
         }
     }
 
+    /**
+     * Inner class for custom rendering of the game board tiles.
+     */
     private class GamePanel extends JPanel {
         private Board board;
         private final int TILE_SIZE = 64; 
@@ -161,6 +172,7 @@ public class MazeGUI extends JFrame {
                 case 0 -> g.setColor(Color.LIGHT_GRAY); // Floor
                 case 1 -> g.setColor(Color.DARK_GRAY);  // Wall
                 case 2 -> g.setColor(Color.YELLOW);     // Coin
+                case 4 -> g.setColor(Color.RED);        // Trap
                 case 5 -> g.setColor(Color.MAGENTA);    // Exit
                 case 6 -> g.setColor(Color.BLUE);       // Player
                 default -> g.setColor(Color.BLACK);
