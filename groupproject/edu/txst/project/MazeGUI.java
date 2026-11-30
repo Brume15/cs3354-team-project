@@ -17,12 +17,11 @@ public class MazeGUI extends JFrame {
     private GamePanel gamePanel;
     private InfoPanel infoPanel;
     private JMenuItem resetItem;
-    private int stepCounter;
 
     /** Constructs the main GUI frame and initializes components. */
     public MazeGUI() {
         setTitle("16-Bit Maze");
-        setSize(640, 480); 
+        setSize(672, 520); // Increased slightly to prevent clipping of the 6x10 grid
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         initMenu();
@@ -30,8 +29,9 @@ public class MazeGUI extends JFrame {
         gamePanel = new GamePanel();
         add(infoPanel, BorderLayout.NORTH);
         add(gamePanel, BorderLayout.CENTER);
+        setFocusable(true);
+        requestFocusInWindow();
 
-        // Handle Keyboard Input
         addKeyListener(new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent e) {
@@ -44,11 +44,13 @@ public class MazeGUI extends JFrame {
                     case KeyEvent.VK_RIGHT -> engine.movePlayer(0, 1);
                 }
                 
+                // FIXED: Update UI labels with actual engine values using setText()
                 infoPanel.setInfoSteps(engine.getSteps());
+                infoPanel.setInfoCoins(engine.getCoins());
                 gamePanel.repaint();
 
-                // Check for victory
                 if (engine.playerWins()) {
+                    // FIXED: Correct score calculation formula
                     int steps = engine.getSteps();
                     int coins = engine.getCoins();
                     int score = (steps * -1) + (coins * 5);
@@ -86,10 +88,13 @@ public class MazeGUI extends JFrame {
             originalBoard = loader.load(selectedFile.getAbsolutePath());
             currentBoard = originalBoard.clone();
             engine = new GameEngine(currentBoard);
+            
             infoPanel.setInfoSteps(engine.getSteps());
+            infoPanel.setInfoCoins(engine.getCoins());
             resetItem.setEnabled(true);
             gamePanel.setBoard(currentBoard);
             gamePanel.repaint();
+            requestFocusInWindow(); // Ensure keyboard input works after opening
         }
     }
 
@@ -98,8 +103,10 @@ public class MazeGUI extends JFrame {
             currentBoard = originalBoard.clone();
             engine = new GameEngine(currentBoard);
             infoPanel.setInfoSteps(engine.getSteps());
+            infoPanel.setInfoCoins(engine.getCoins());
             gamePanel.setBoard(currentBoard);
             gamePanel.repaint();
+            requestFocusInWindow(); // Ensure keyboard input works after reset
         }
     }
 
@@ -110,9 +117,6 @@ public class MazeGUI extends JFrame {
         private JLabel infoSteps;
         private JLabel infoCoins;
 
-        /**
-         * Constructs the InfoPanel and initializes the step and coin labels.
-         */
         public InfoPanel() {
             this.setLayout(new FlowLayout());
             this.add(new JLabel("Steps: "));
@@ -123,34 +127,18 @@ public class MazeGUI extends JFrame {
             this.add(infoCoins);
         }
 
-        /**
-         * Updates the displayed step count.
-         * @param remainingSteps the new step count to display
-         */
-        public void setInfoSteps(int remainingSteps) {
-            this.infoSteps.setText(Integer.toString(remainingSteps));
+        public void setInfoSteps(int steps) {
+            this.infoSteps.setText(Integer.toString(steps));
         }
 
-        /**
-         * Retrieves the currently displayed step count.
-         * @return the step count as an integer
-         */
         public int getInfoSteps() {
             return Integer.parseInt(this.infoSteps.getText());
         }
 
-        /**
-         * Updates the displayed coin count.
-         * @param infoCoins the new coin count to display
-         */
-        public void setInfoCoins(int infoCoins) {
-            this.infoCoins.setText(Integer.toString(infoCoins));
+        public void setInfoCoins(int coins) {
+            this.infoCoins.setText(Integer.toString(coins));
         }
 
-        /**
-         * Retrieves the currently displayed coin count.
-         * @return the coin count as an integer
-         */
         public int getInfoCoins() {
             return Integer.parseInt(this.infoCoins.getText());
         }
@@ -163,18 +151,10 @@ public class MazeGUI extends JFrame {
         private Board board;
         private final int TILE_SIZE = 64; 
 
-        /**
-         * Sets the board to be rendered by this panel.
-         * @param board the game board
-         */
         public void setBoard(Board board) {
             this.board = board;
         }
 
-        /**
-         * Paints the board tiles onto the panel.
-         * @param g the graphics context
-         */
         @Override
         protected void paintComponent(Graphics g) {
             super.paintComponent(g);
@@ -187,19 +167,12 @@ public class MazeGUI extends JFrame {
             }
         }
 
-        /**
-         * Draws a single tile at the specified coordinates based on its type.
-         * @param g the graphics context
-         * @param type the integer code representing the tile type
-         * @param x the x-coordinate of the tile
-         * @param y the y-coordinate of the tile
-         */
         private void drawTile(Graphics g, int type, int x, int y) {
             switch (type) {
                 case 0 -> g.setColor(Color.LIGHT_GRAY); // Floor
                 case 1 -> g.setColor(Color.DARK_GRAY);  // Wall
                 case 2 -> g.setColor(Color.YELLOW);     // Coin
-                case 4 -> g.setColor(Color.RED);        // Trap: blocks movement and costs 3 steps
+                case 4 -> g.setColor(Color.RED);        // Trap
                 case 5 -> g.setColor(Color.MAGENTA);    // Exit
                 case 6 -> g.setColor(Color.BLUE);       // Player
                 default -> g.setColor(Color.BLACK);

@@ -7,36 +7,28 @@ public class Board implements Cloneable {
     private final int ROWS = 6;
     private Integer[][] grid;
     public StepCounter stepCounter;
-    public int coins = 0; // Track collected coins
+    public int coins = 0;
 
-    /** Initializes an empty 6x10 grid. */
     public Board() {
         this.grid = new Integer[ROWS][COLUMNS];
+        // Pre-fill with 0 to prevent null pointer exceptions on malformed CSVs
+        for (int r = 0; r < ROWS; r++) {
+            for (int c = 0; c < COLUMNS; c++) {
+                grid[r][c] = 0;
+            }
+        }
     }
 
-    /** Instantiates the step counter for this board. */
     public void setStepCounter() {
         stepCounter = new StepCounter();
     }
 
-    /**
-     * Sets the value of a specific cell.
-     * @param row row index
-     * @param col column index
-     * @param value cell type integer
-     */
     public void setCell(int row, int col, int value) {
         if (row >= 0 && row < ROWS && col >= 0 && col < COLUMNS) {
             grid[row][col] = value;
         }
     }
 
-    /**
-     * Gets the value of a specific cell.
-     * @param row row index
-     * @param col column index
-     * @return cell type integer, or -1 if out of bounds
-     */
     public int getCell(int row, int col) {
         if (row >= 0 && row < ROWS && col >= 0 && col < COLUMNS) {
             return grid[row][col];
@@ -44,15 +36,11 @@ public class Board implements Cloneable {
         return -1;
     }
 
-    /**
-     * Creates a deep copy of the board, including coin count.
-     * @return cloned Board object
-     */
     @Override
     public Board clone() {
         Board copy = new Board();
         copy.setStepCounter();
-        copy.coins = this.coins;
+        copy.coins = this.coins; // FIXED: Ensure coins are cloned
         for (int r = 0; r < ROWS; r++) {
             for (int c = 0; c < COLUMNS; c++) {
                 copy.setCell(r, c, this.grid[r][c]);

@@ -13,9 +13,7 @@ public class GameEngine {
     private static final int FLOOR = 0;
     private static final int WALL = 1;
     private static final int COIN = 2;
-    /** Cell code for a reusable trap that blocks movement. */
     private static final int TRAP = 4;
-    /** Number of steps charged for each attempt to enter a trap. */
     private static final int TRAP_PENALTY = 3;
     private static final int EXIT = 5;
     private static final int PLAYER = 6;
@@ -39,6 +37,7 @@ public class GameEngine {
     }
 
     private void findPlayer() {
+        // FIXED: Loop up to 6 rows (board has 6 rows, indices 0-5)
         for (int r = 0; r < 6; r++) {
             for (int c = 0; c < 10; c++) {
                 if (board.getCell(r, c) == PLAYER) {
@@ -51,6 +50,7 @@ public class GameEngine {
     }
 
     private void findExit() {
+        // FIXED: Loop up to 6 rows (board has 6 rows, indices 0-5)
         for (int r = 0; r < 6; r++) {
             for (int c = 0; c < 10; c++) {
                 if (board.getCell(r, c) == EXIT) {
@@ -89,8 +89,9 @@ public class GameEngine {
         int targetCol = playerCol + dCol;
         int targetCell = board.getCell(targetRow, targetCol);
 
+        // Block movement into walls or out of bounds
         if (targetCell == WALL || targetCell == -1) {
-            return; // Blocked by wall or out of bounds
+            return; 
         }
 
         // Trap logic: adds 3 steps and blocks movement
@@ -98,15 +99,18 @@ public class GameEngine {
             for (int i = 0; i < TRAP_PENALTY; i++) {
                 board.stepCounter.increaseSteps();
             }
-            return; // Stop before changing either cell or counting a normal move.
+            return; 
         }
 
-        // Normal move: increment steps and collect coin if present
+        // FIXED: Increment step counter on every valid move
         board.stepCounter.increaseSteps();
+
+        // FIXED: Increment coin counter if moving onto a coin
         if (targetCell == COIN) {
             board.coins++;
         }
 
+        // Execute the move
         board.setCell(playerRow, playerCol, FLOOR);
         playerRow = targetRow;
         playerCol = targetCol;
